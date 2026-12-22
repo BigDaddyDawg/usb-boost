@@ -77,7 +77,8 @@ object BoostEngine {
             sessions + trusted,
             settings.legacyMode,
             settings.source,
-            SessionRegistry.packages()
+            SessionRegistry.packages(),
+            tracker?.playingSessions().orEmpty()
         )
 
         chains.keys.filter { it !in targets }.forEach { id ->

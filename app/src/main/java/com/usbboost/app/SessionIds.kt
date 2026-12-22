@@ -2,20 +2,23 @@ package com.usbboost.app
 
 /**
  * Audio session IDs for other apps are not in the public SDK.
- * We recover them from effect-control broadcasts, dumpsys, and (rarely)
+ * We recover them from effect-control broadcasts, dumpsys audio, and (rarely)
  * AudioPlaybackConfiguration.toString() when the system has not anonymized them.
  */
 object SessionIds {
-    private val DUMP = Regex("""(?i)session(?:[\s_]*id)?[\s:=]+(\d+)""")
+    private val STARTED = Regex("""\bstate:started\b""")
+    private val MUSIC_USAGE = Regex("""\busage=USAGE_(MEDIA|GAME|UNKNOWN)\b""")
     private val TO_STRING = Regex("""(?i)sessionId\s*[:=]\s*(\d+)""")
 
-    fun fromDump(text: String): Set<Int> {
-        if (text.isBlank() || text.contains("Permission Denial", ignoreCase = true)) {
-            return emptySet()
-        }
-        return DUMP.findAll(text)
-            .map { it.groupValues[1].toInt() }
-            .filter { it > 0 }
+    /**
+     * Sessions playing music right now, from `dumpsys audio`. Paused players,
+     * calls, alarms and navigation prompts are left alone.
+     */
+    fun playingFromDump(text: String): Set<Int> {
+        return text.lineSequence()
+            .filter { it.trimStart().startsWith("AudioPlaybackConfiguration") }
+            .filter { STARTED.containsMatchIn(it) && MUSIC_USAGE.containsMatchIn(it) }
+            .mapNotNull { fromPlaybackToString(it) }
             .toSet()
     }
 

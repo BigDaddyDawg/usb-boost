@@ -290,6 +290,10 @@ class MainActivity : AppCompatActivity() {
     private fun syncToggle() {
         val settings = prefs.load()
         syncSource(settings.source)
+        val followsPlayer = OutputMonitor.hasDumpPermission(this)
+        binding.chipsSource.visibility = if (followsPlayer) View.GONE else View.VISIBLE
+        binding.textSourceHint.text =
+            getString(if (followsPlayer) R.string.source_hint_auto else R.string.source_hint)
         val attach = BoostEngine.currentStatus()
         val car = OutputWatcher.carActive(this)
         val applying = BoostLogic.shouldApplyEffects(settings.enabled, settings.autoCarMode, car)
@@ -363,7 +367,7 @@ class MainActivity : AppCompatActivity() {
         binding.textHint.text = when {
             !settings.enabled -> getString(R.string.hint_off)
             !applying -> getString(R.string.hint_waiting_car)
-            attach.lockedOn && settings.source == MusicSource.YOUTUBE -> getString(R.string.hint_youtube)
+            attach.attachedSessions == setOf(0) && attach.lockedOn -> getString(R.string.hint_youtube)
             attach.lockedOn && (output.kind == OutputKind.USB || car) -> getString(R.string.hint_usb)
             attach.lockedOn && output.kind == OutputKind.BLUETOOTH -> getString(R.string.hint_bluetooth)
             attach.lockedOn -> getString(R.string.hint_phone_boosting)

@@ -118,8 +118,11 @@ object BoostLogic {
         discovered: Set<Int>,
         legacyMode: Boolean,
         source: MusicSource = MusicSource.SPOTIFY,
-        packages: Map<Int, String> = emptyMap()
+        packages: Map<Int, String> = emptyMap(),
+        playing: Set<Int> = emptySet()
     ): Set<Int> {
+        // Knowing exactly what is playing beats any guess, whichever app it is.
+        if (playing.isNotEmpty()) return playing
         if (source == MusicSource.YOUTUBE) return setOf(0)
         // Skip sessions left behind by the other player, or we would report
         // "Live" while attached to something that is no longer playing.

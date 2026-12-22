@@ -31,7 +31,18 @@ Same link every time (the APK on that page is replaced when we ship a fix):
 
 After this version, **Check for update** in the app installs the next one (you still tap Install once).
 
-That's it. No PC, no ADB.
+That's it for Spotify and YouTube Music. No PC, no ADB.
+
+### YouTube app: one-time setup from a laptop
+
+YouTube never tells other apps which sound is its own, and the whole-phone fallback does not work on every phone. This lets USB Boost see what is playing, so it can boost YouTube directly:
+
+1. On the phone, turn on **Developer options** (tap **Build number** 7 times), then **USB debugging**
+2. Plug the phone into the laptop and allow the debugging prompt
+3. Run `adb shell pm grant com.usbboost.app android.permission.DUMP`
+4. Close and reopen USB Boost. **Playing from** now says it follows whatever is playing
+
+It survives updates. Repeat it only if you uninstall the app. To undo it, run the same command with `revoke` instead of `grant`.
 
 ## Settings
 

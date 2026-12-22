@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -21,6 +22,11 @@ class SessionTracker(
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pollRunnable: Runnable? = null
 
+    /** Last sessions seen playing. Kept through a pause so resume is boosted at once. */
+    @Volatile
+    private var playing: Set<Int> = emptySet()
+    private var lastDumpAt = 0L
+
     private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {
             if (stopped) return
@@ -28,6 +34,7 @@ class SessionTracker(
             if (ids.isNotEmpty()) {
                 updateSessions(ids)
             }
+            refresh(BoostPrefs(context).load(), playbackChanged = true)
         }
     }
 
@@ -52,7 +59,7 @@ class SessionTracker(
         knownSessions.clear()
     }
 
-    fun refresh(settings: BoostSettings) {
+    fun refresh(settings: BoostSettings, playbackChanged: Boolean = false) {
         if (stopped) return
         try {
             executor.execute {
@@ -61,7 +68,7 @@ class SessionTracker(
                 discovered.addAll(SessionRegistry.snapshot())
                 discovered.addAll(readActiveSessionsViaCallback())
                 if (settings.enhancedDetection) {
-                    discovered.addAll(readSessionsFromDump())
+                    readPlayingSessions(playbackChanged)
                 }
                 if (settings.legacyMode) {
                     discovered.add(0)
@@ -86,6 +93,9 @@ class SessionTracker(
 
     fun activeSessions(): Set<Int> = knownSessions.toSet()
 
+    /** Empty unless the DUMP permission was granted over adb. */
+    fun playingSessions(): Set<Int> = playing
+
     fun remember(sessionId: Int) {
         if (sessionId <= 0) return
         if (knownSessions.add(sessionId)) notifyChange()
@@ -102,21 +112,29 @@ class SessionTracker(
         }.getOrElse { emptySet() }
     }
 
-    private fun readSessionsFromDump(): Set<Int> {
-        val ids = linkedSetOf<Int>()
-        DUMP_COMMANDS.forEach { command ->
-            runCatching {
-                val process = Runtime.getRuntime().exec(command)
-                val output = process.inputStream.bufferedReader().use { it.readText() }
-                if (!process.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
-                    process.destroy()
-                }
-                ids.addAll(SessionIds.fromDump(output))
-            }.onFailure {
-                Log.w(TAG, "Session dump failed for ${command.joinToString(" ")}", it)
-            }
+    /** Runs on [executor] only. The dump is large, so it is not read on every poll. */
+    private fun readPlayingSessions(force: Boolean) {
+        if (!OutputMonitor.hasDumpPermission(context)) {
+            playing = emptySet()
+            return
         }
-        return ids
+        val now = SystemClock.elapsedRealtime()
+        if (!force && lastDumpAt != 0L && now - lastDumpAt < DUMP_INTERVAL_MS) return
+        lastDumpAt = now
+        runCatching {
+            val process = ProcessBuilder("dumpsys", "audio").redirectErrorStream(true).start()
+            try {
+                process.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                process.destroy()
+            }
+        }.onSuccess { output ->
+            val found = SessionIds.playingFromDump(output)
+            Log.i(TAG, "Playing sessions: $found")
+            if (found.isNotEmpty()) playing = found
+        }.onFailure {
+            Log.w(TAG, "Could not read playing sessions", it)
+        }
     }
 
     private fun extractSessionId(config: AudioPlaybackConfiguration): Int? {
@@ -157,10 +175,7 @@ class SessionTracker(
     companion object {
         private const val TAG = "SessionTracker"
         private const val POLL_INTERVAL_MS = 1000L
-        private val DUMP_COMMANDS = listOf(
-            arrayOf("dumpsys", "media.audio_flinger"),
-            arrayOf("dumpsys", "audio")
-        )
+        private const val DUMP_INTERVAL_MS = 5000L
 
         fun musicPlaying(context: Context): Boolean {
             val am = context.getSystemService(AudioManager::class.java) ?: return false

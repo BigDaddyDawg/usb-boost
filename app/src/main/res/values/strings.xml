@@ -20,6 +20,7 @@
     <string name="eq_db">%1$s  %2$s dB</string>
     <string name="source_label">Playing from</string>
     <string name="source_hint">Spotify and YouTube Music switch by themselves. Tap YouTube before you play a video.</string>
+    <string name="source_hint_auto">Following whatever is playing, YouTube included.</string>
     <string name="source_spotify">Spotify</string>
     <string name="source_youtube_music">YouTube Music</string>
     <string name="source_youtube">YouTube</string>
@@ -47,7 +48,7 @@
     <string name="hint_waiting_car">Car-only is on, so the speaker stays quiet. Open Car and updates to change that.</string>
     <string name="hint_pause_play">Tap Lock onto music so the sound can jump.</string>
     <string name="hint_need_music">Start your music, then tap Lock onto music.</string>
-    <string name="hint_youtube">YouTube boosts the whole phone, so other sounds get louder too. If it is no louder in the car, play the song in YouTube Music instead.</string>
+    <string name="hint_youtube">Trying YouTube through the whole phone. If it is no louder, YouTube needs the one-time laptop setup in the README.</string>
     <string name="hint_phone_boosting">Speaker. Drag down if it crackles — the car can take more.</string>
     <string name="hint_usb">USB / car. Boost is about another 3× on top of the last version (clear, not crushed). The car\'s USB input is still quieter than FM, so the radio volume stays higher.</string>
     <string name="hint_bluetooth">Bluetooth. Boost is on if this is the car.</string>

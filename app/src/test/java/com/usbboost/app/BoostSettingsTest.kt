@@ -106,6 +106,14 @@ class BoostSettingsTest {
     }
 
     @Test
+    fun whatIsActuallyPlayingWinsOverTheChosenSource() {
+        val packages = mapOf(12 to MusicSource.SPOTIFY.packageName)
+        MusicSource.entries.forEach { source ->
+            assertEquals(setOf(77), BoostLogic.sessionsToProcess(setOf(0, 12), true, source, packages, setOf(77)))
+        }
+    }
+
+    @Test
     fun leftoverSpotifySessionDoesNotCountForYouTubeMusic() {
         val packages = mapOf(12 to MusicSource.SPOTIFY.packageName)
         assertEquals(setOf(0), BoostLogic.sessionsToProcess(setOf(12), true, MusicSource.YOUTUBE_MUSIC, packages))
@@ -202,17 +210,22 @@ class BoostSettingsTest {
     }
 
     @Test
-    fun dumpParserFindsRealSessionsAndIgnoresZeroAndPermissionDenied() {
-        val dump = """
-            Output thread 0xb400007a:
-              Track id 5:
-                session  847
-              Track id 6:
-                session id: 0
-            AudioPlaybackConfiguration piid:12 sessionId:1901 state:started
-        """.trimIndent()
-        assertEquals(setOf(847, 1901), SessionIds.fromDump(dump))
-        assertTrue(SessionIds.fromDump("Permission Denial: can't dump media.audio_flinger").isEmpty())
+    fun dumpParserOnlyFindsMusicThatIsPlaying() {
+        fun player(state: String, usage: String, session: Int) =
+            "  AudioPlaybackConfiguration piid:12 deviceIds:[2] type:android.media.AudioTrack " +
+                "u/pid:10234/4321 state:$state attr:AudioAttributes: usage=$usage " +
+                "content=CONTENT_TYPE_MOVIE flags=0x800 tags= bundle=null sessionId:$session mutedState:none"
+        val dump = listOf(
+            "PlaybackActivityMonitor dump time: 4:48:24 PM",
+            "  players:",
+            player("started", "USAGE_MEDIA", 1901),
+            player("paused", "USAGE_MEDIA", 1909),
+            player("started", "USAGE_ASSISTANCE_NAVIGATION_GUIDANCE", 1917),
+            player("started", "USAGE_MEDIA", 0),
+            "  some other line state:started usage=USAGE_MEDIA sessionId:55"
+        ).joinToString("\n")
+        assertEquals(setOf(1901), SessionIds.playingFromDump(dump))
+        assertTrue(SessionIds.playingFromDump("Permission Denial: can't dump audio").isEmpty())
         assertEquals(1901, SessionIds.fromPlaybackToString("AudioPlaybackConfiguration piid:12 sessionId:1901 state:started"))
         assertEquals(null, SessionIds.fromPlaybackToString("AudioPlaybackConfiguration piid:12 sessionId:0 state:started"))
     }

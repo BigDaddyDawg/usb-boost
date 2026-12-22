@@ -51,13 +51,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.1.1
-          name: USB Boost 2.7.0
+          name: USB Boost 2.7.1
           body: |
             Always the same link — the APK is replaced on every update.
 
             1. Install app-release.apk, or tap Check for update if you already have 2.3.0+
             2. Flip Boost on, drag the big slider, tap Lock onto music if asked
-            3. New: Playing from. Spotify and YouTube Music switch by themselves; tap YouTube before you play a video
+            3. New: Playing from. Spotify and YouTube Music switch by themselves; for the YouTube app, do the one-time laptop setup in the README
             4. Sound: tap Clarity for defined vocals and a clearer mix
             5. USB/car: IntelliLink counts as connected; full slider is about another 3× on top of 2.5.0, still clear
             6. If Check for update is blocked by Android, uninstall once, then open Downloads and tap the APK

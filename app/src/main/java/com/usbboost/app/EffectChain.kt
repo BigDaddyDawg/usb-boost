@@ -32,7 +32,7 @@ class EffectChain(private val sessionId: Int) {
     }
 
     fun isAttached(): Boolean {
-        if (sessionId <= 0) return false
+        if (sessionId < 0) return false
         return loudness?.enabled == true ||
             equalizer?.enabled == true ||
             DynamicsEffects.isEnabled(dynamics)

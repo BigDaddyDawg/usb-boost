@@ -6,7 +6,7 @@
     <string name="enable_boost">Boost</string>
     <string name="turn_on">Turn on</string>
     <string name="turn_off">Turn off</string>
-    <string name="lock_on">Lock onto Spotify</string>
+    <string name="lock_on">Lock onto music</string>
     <string name="louder">Louder</string>
     <string name="quieter">Quieter</string>
     <string name="boost_is_on">Live</string>
@@ -18,6 +18,11 @@
     <string name="boost_level_label">Boost level</string>
     <string name="boost_value">+%1$.1f dB</string>
     <string name="eq_db">%1$s  %2$s dB</string>
+    <string name="source_label">Playing from</string>
+    <string name="source_hint">Spotify and YouTube Music switch by themselves. Tap YouTube before you play a video.</string>
+    <string name="source_spotify">Spotify</string>
+    <string name="source_youtube_music">YouTube Music</string>
+    <string name="source_youtube">YouTube</string>
     <string name="sound_label">Sound</string>
     <string name="fine_tune">Fine-tune tone</string>
     <string name="more_label">Car and updates</string>
@@ -40,8 +45,9 @@
     <string name="status_on_simple">Boost +%1$.1f dB</string>
     <string name="hint_off">Flip Boost on, then drag the slider.</string>
     <string name="hint_waiting_car">Car-only is on, so the speaker stays quiet. Open Car and updates to change that.</string>
-    <string name="hint_pause_play">Tap Lock onto Spotify so the sound can jump.</string>
-    <string name="hint_need_music">Start Spotify, then tap Lock onto Spotify.</string>
+    <string name="hint_pause_play">Tap Lock onto music so the sound can jump.</string>
+    <string name="hint_need_music">Start your music, then tap Lock onto music.</string>
+    <string name="hint_youtube">YouTube boosts the whole phone, so other sounds get louder too. If it is no louder in the car, play the song in YouTube Music instead.</string>
     <string name="hint_phone_boosting">Speaker. Drag down if it crackles — the car can take more.</string>
     <string name="hint_usb">USB / car. Boost is about another 3× on top of the last version (clear, not crushed). The car\'s USB input is still quieter than FM, so the radio volume stays higher.</string>
     <string name="hint_bluetooth">Bluetooth. Boost is on if this is the car.</string>

@@ -47,9 +47,9 @@ object BoostEngine {
     }
 
     @Synchronized
-    fun noteSession(context: Context, sessionId: Int) {
+    fun noteSession(context: Context, sessionId: Int, packageName: String?) {
         if (sessionId <= 0) return
-        SessionRegistry.remember(context.applicationContext, sessionId)
+        SessionRegistry.remember(context.applicationContext, sessionId, packageName)
         tracker?.remember(sessionId)
         if (running.get()) {
             applyToSessions(context.applicationContext, tracker?.activeSessions().orEmpty() + sessionId)
@@ -73,7 +73,12 @@ object BoostEngine {
         val carActive = OutputWatcher.carActive(context)
         val applying = BoostLogic.shouldApplyEffects(settings.enabled, settings.autoCarMode, carActive)
         val trusted = SessionRegistry.snapshot()
-        val targets = BoostLogic.sessionsToProcess(sessions + trusted, settings.legacyMode)
+        val targets = BoostLogic.sessionsToProcess(
+            sessions + trusted,
+            settings.legacyMode,
+            settings.source,
+            SessionRegistry.packages()
+        )
 
         chains.keys.filter { it !in targets }.forEach { id ->
             chains.remove(id)?.release()
@@ -81,7 +86,9 @@ object BoostEngine {
         val attached = linkedSetOf<Int>()
         targets.forEach { sessionId ->
             val chain = chains.getOrPut(sessionId) { EffectChain(sessionId) }
-            if (chain.apply(settings, carActive) && BoostLogic.isRealSession(sessionId)) {
+            if (chain.apply(settings, carActive) &&
+                BoostLogic.countsAsAttached(sessionId, settings.source)
+            ) {
                 attached.add(sessionId)
             }
         }
@@ -91,12 +98,13 @@ object BoostEngine {
                 applying = applying,
                 musicPlaying = SessionTracker.musicPlaying(context),
                 trustedSessions = trusted,
-                attachedSessions = attached
+                attachedSessions = attached,
+                source = settings.source
             )
         )
         Log.i(
             TAG,
-            "boost enabled=${settings.enabled} applying=$applying attached=$attached trusted=$trusted"
+            "boost enabled=${settings.enabled} applying=$applying source=${settings.source} attached=$attached trusted=$trusted"
         )
     }
 

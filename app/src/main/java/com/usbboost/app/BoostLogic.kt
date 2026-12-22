@@ -110,8 +110,23 @@ object BoostLogic {
         )
     }
 
-    fun sessionsToProcess(discovered: Set<Int>, legacyMode: Boolean): Set<Int> {
-        val real = discovered.filter { it > 0 }.toSet()
+    /**
+     * Never returns the whole-phone mix (0) alongside a player's own session:
+     * that would boost the same music twice.
+     */
+    fun sessionsToProcess(
+        discovered: Set<Int>,
+        legacyMode: Boolean,
+        source: MusicSource = MusicSource.SPOTIFY,
+        packages: Map<Int, String> = emptyMap()
+    ): Set<Int> {
+        if (source == MusicSource.YOUTUBE) return setOf(0)
+        // Skip sessions left behind by the other player, or we would report
+        // "Live" while attached to something that is no longer playing.
+        val real = discovered.filter { id ->
+            val fromYouTubeMusic = packages[id] == MusicSource.YOUTUBE_MUSIC.packageName
+            id > 0 && fromYouTubeMusic == (source == MusicSource.YOUTUBE_MUSIC)
+        }.toSet()
         if (real.isNotEmpty()) return real
         if (legacyMode) return setOf(0)
         return emptySet()
@@ -123,6 +138,10 @@ object BoostLogic {
     }
 
     fun isRealSession(id: Int): Boolean = id > 0
+
+    /** The whole-phone mix is a proper target for YouTube, only a stopgap for the rest. */
+    fun countsAsAttached(id: Int, source: MusicSource): Boolean =
+        isRealSession(id) || (id == 0 && source == MusicSource.YOUTUBE)
 
     fun eqWantsOn(boostPercent: Int, eq: EqBands): Boolean =
         boostPercent > 0 || !eq.isFlat()

@@ -22,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingEnable = false
     private var suppressEq = false
     private var suppressPower = false
+    private var suppressSource = false
     private var pendingUpdate: UpdateInfo? = null
     private var resumeInstallAfterPermission = false
     private val io = Executors.newSingleThreadExecutor()
@@ -115,6 +116,12 @@ class MainActivity : AppCompatActivity() {
             if (checked) BoostService.startSafely(this)
         }
 
+        binding.chipsSource.setOnCheckedStateChangeListener { _, _ ->
+            if (suppressSource) return@setOnCheckedStateChangeListener
+            prefs.setSource(selectedSource())
+            persistAndApply()
+        }
+
         bindBoostSlider()
         bindEqSlider(binding.sliderEqBass) { eq, v -> eq.copy(bass = v) }
         bindEqSlider(binding.sliderEqLowMid) { eq, v -> eq.copy(lowMid = v) }
@@ -205,6 +212,24 @@ class MainActivity : AppCompatActivity() {
         else -> SoundPreset.FLAT
     }
 
+    private fun selectedSource(): MusicSource = when (binding.chipsSource.checkedChipId) {
+        R.id.chipYouTubeMusic -> MusicSource.YOUTUBE_MUSIC
+        R.id.chipYouTube -> MusicSource.YOUTUBE
+        else -> MusicSource.SPOTIFY
+    }
+
+    /** The source also changes on its own when Spotify or YouTube Music starts playing. */
+    private fun syncSource(source: MusicSource) {
+        if (selectedSource() == source && binding.chipsSource.checkedChipId != View.NO_ID) return
+        suppressSource = true
+        when (source) {
+            MusicSource.SPOTIFY -> binding.chipSpotify.isChecked = true
+            MusicSource.YOUTUBE_MUSIC -> binding.chipYouTubeMusic.isChecked = true
+            MusicSource.YOUTUBE -> binding.chipYouTube.isChecked = true
+        }
+        suppressSource = false
+    }
+
     private fun persistAndApply(
         preset: SoundPreset = selectedPreset(),
         eq: EqBands = currentEqFromSliders()
@@ -264,6 +289,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun syncToggle() {
         val settings = prefs.load()
+        syncSource(settings.source)
         val attach = BoostEngine.currentStatus()
         val car = OutputWatcher.carActive(this)
         val applying = BoostLogic.shouldApplyEffects(settings.enabled, settings.autoCarMode, car)
@@ -337,6 +363,7 @@ class MainActivity : AppCompatActivity() {
         binding.textHint.text = when {
             !settings.enabled -> getString(R.string.hint_off)
             !applying -> getString(R.string.hint_waiting_car)
+            attach.lockedOn && settings.source == MusicSource.YOUTUBE -> getString(R.string.hint_youtube)
             attach.lockedOn && (output.kind == OutputKind.USB || car) -> getString(R.string.hint_usb)
             attach.lockedOn && output.kind == OutputKind.BLUETOOTH -> getString(R.string.hint_bluetooth)
             attach.lockedOn -> getString(R.string.hint_phone_boosting)

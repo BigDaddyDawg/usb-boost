@@ -18,7 +18,8 @@ data class BoostSettings(
     val carEq: EqBands = EqBands(),
     val legacyMode: Boolean = true,
     val enhancedDetection: Boolean = true,
-    val startOnBoot: Boolean = true
+    val startOnBoot: Boolean = true,
+    val source: MusicSource = MusicSource.SPOTIFY
 ) {
     fun boostDecibels(): Float = BoostLogic.boostDecibels(boostPercent)
 
@@ -66,7 +67,8 @@ class BoostPrefs(private val context: Context) {
             carEq = loadEq("car_"),
             legacyMode = prefs.getBoolean(KEY_LEGACY, true),
             enhancedDetection = prefs.getBoolean(KEY_ENHANCED, true),
-            startOnBoot = prefs.getBoolean(KEY_BOOT, true)
+            startOnBoot = prefs.getBoolean(KEY_BOOT, true),
+            source = MusicSource.fromKey(prefs.getString(KEY_SOURCE, null))
         )
     }
 
@@ -85,10 +87,15 @@ class BoostPrefs(private val context: Context) {
             .putBoolean(KEY_LEGACY, settings.legacyMode)
             .putBoolean(KEY_ENHANCED, settings.enhancedDetection)
             .putBoolean(KEY_BOOT, settings.startOnBoot)
+            .putString(KEY_SOURCE, settings.source.name)
             .apply()
         saveEq("", eq)
         saveEq("home_", settings.homeEq.coerced())
         saveEq("car_", settings.carEq.coerced())
+    }
+
+    fun setSource(source: MusicSource) {
+        prefs.edit().putString(KEY_SOURCE, source.name).apply()
     }
 
     private fun loadEq(prefix: String): EqBands = EqBands(
@@ -190,6 +197,7 @@ class BoostPrefs(private val context: Context) {
         private const val KEY_LEGACY = "legacy"
         private const val KEY_ENHANCED = "enhanced"
         private const val KEY_BOOT = "boot"
+        private const val KEY_SOURCE = "music_source"
         private const val KEY_V12_SAFE = "v12_safe_launch"
         private const val KEY_V13_SPEAKER = "v13_boost_on_speaker"
         private const val KEY_V14_CLEAN_GAIN = "v14_clean_eq_gain"

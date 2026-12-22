@@ -13,8 +13,10 @@ class AudioSessionReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         when (intent.action) {
             AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> {
-                Log.i(TAG, "Open audio session $sessionId from ${intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME)}")
-                BoostEngine.noteSession(app, sessionId)
+                val packageName = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME)
+                Log.i(TAG, "Open audio session $sessionId from $packageName")
+                MusicSource.fromPackage(packageName)?.let { BoostPrefs(app).setSource(it) }
+                BoostEngine.noteSession(app, sessionId, packageName)
                 if (BoostPrefs(app).load().enabled) {
                     runCatching { BoostEngine.start(app) }
                 }

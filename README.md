@@ -6,7 +6,7 @@ Free Android app for your **Pixel 8** that boosts music when you're on **USB / A
 
 Poweramp doesn't re-route your audio. It attaches Android's built-in effects to whatever app is playing:
 
-1. **Find the active audio session** (Spotify, YouTube Music, etc.)
+1. **Find the active audio session** (Spotify, YouTube Music, etc.). The YouTube app does not announce one, so that uses the whole-phone mix instead
 2. **Insert an equalizer on that session** — boost slider is volume, plus optional tone (Flat / Podcast / Rock / Country / Clarity / Custom).
 3. **Switch on when USB is connected** so car audio gets the boost, not your pocket
 
@@ -26,7 +26,7 @@ Same link every time (the APK on that page is replaced when we ship a fix):
 
 1. Download **`app-release.apk`**
 2. Open **USB Boost** → **Turn on** (allow notifications if asked)
-3. Play Spotify. If volume does not jump, tap **Lock onto Spotify**
+3. Play Spotify or YouTube Music. If volume does not jump, tap **Lock onto music**. For the YouTube app, tap **YouTube** under **Playing from** first
 4. Drag **Boost level**. Try **Podcast / Rock / Country / Clarity** if you want a different sound
 
 After this version, **Check for update** in the app installs the next one (you still tap Install once).
@@ -38,7 +38,8 @@ That's it. No PC, no ADB.
 | Setting | What it does |
 |--------|----------------|
 | **Turn on / off** | Master on/off |
-| **Lock onto Spotify** | Pause/play so Android hands over the sound |
+| **Playing from** | Spotify, YouTube Music or YouTube. The first two switch by themselves when they start playing |
+| **Lock onto music** | Pause/play so Android hands over the sound |
 | **Boost level** | Volume (up to 12 dB) |
 | **Sound presets** | Flat, Podcast, Rock, Country, Clarity, or Custom sliders |
 | **Only when USB / car is connected** | Skips the phone speaker |

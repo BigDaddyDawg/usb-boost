@@ -87,6 +87,50 @@ class BoostSettingsTest {
     }
 
     @Test
+    fun eachSourceOnlyUsesItsOwnSessions() {
+        val found = setOf(0, 12, 34, 56)
+        val packages = mapOf(
+            12 to MusicSource.SPOTIFY.packageName,
+            34 to MusicSource.YOUTUBE_MUSIC.packageName
+        )
+        // 56 never said who it was, so it stays with the default source.
+        assertEquals(setOf(12, 56), BoostLogic.sessionsToProcess(found, true, MusicSource.SPOTIFY, packages))
+        assertEquals(setOf(34), BoostLogic.sessionsToProcess(found, true, MusicSource.YOUTUBE_MUSIC, packages))
+    }
+
+    @Test
+    fun youTubeUsesOnlyTheGlobalSessionSoNothingIsBoostedTwice() {
+        val packages = mapOf(12 to MusicSource.SPOTIFY.packageName)
+        assertEquals(setOf(0), BoostLogic.sessionsToProcess(setOf(12), true, MusicSource.YOUTUBE, packages))
+        assertEquals(setOf(0), BoostLogic.sessionsToProcess(emptySet(), false, MusicSource.YOUTUBE))
+    }
+
+    @Test
+    fun leftoverSpotifySessionDoesNotCountForYouTubeMusic() {
+        val packages = mapOf(12 to MusicSource.SPOTIFY.packageName)
+        assertEquals(setOf(0), BoostLogic.sessionsToProcess(setOf(12), true, MusicSource.YOUTUBE_MUSIC, packages))
+        assertFalse(AttachStatus(attachedSessions = setOf(0), source = MusicSource.YOUTUBE_MUSIC).lockedOn)
+        assertTrue(AttachStatus(attachedSessions = setOf(0), source = MusicSource.YOUTUBE).lockedOn)
+    }
+
+    @Test
+    fun sourceIsRecognisedFromPackageAndSavedKey() {
+        assertEquals(MusicSource.YOUTUBE_MUSIC, MusicSource.fromPackage("com.google.android.apps.youtube.music"))
+        assertEquals(null, MusicSource.fromPackage("com.example.player"))
+        assertEquals(null, MusicSource.fromPackage(null))
+        assertEquals(MusicSource.YOUTUBE, MusicSource.fromKey("YOUTUBE"))
+        assertEquals(MusicSource.SPOTIFY, MusicSource.fromKey(null))
+    }
+
+    @Test
+    fun savedSessionsReadBothOldAndNewFormat() {
+        assertEquals(847 to null, SessionRegistry.parseEntry("847"))
+        assertEquals(847 to "com.spotify.music", SessionRegistry.parseEntry(SessionRegistry.formatEntry(847, "com.spotify.music")))
+        assertEquals(null, SessionRegistry.parseEntry(""))
+        assertEquals(null, SessionRegistry.parseEntry("0"))
+    }
+
+    @Test
     fun effectsOnlyWhenEnabledAndInCarIfRequired() {
         assertFalse(BoostLogic.shouldApplyEffects(enabled = false, autoCarMode = true, carActive = true))
         assertFalse(BoostLogic.shouldApplyEffects(enabled = true, autoCarMode = true, carActive = false))

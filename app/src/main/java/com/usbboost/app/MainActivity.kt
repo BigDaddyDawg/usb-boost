@@ -336,8 +336,16 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getColor(this, if (live) R.color.lime else R.color.text)
         )
         binding.buttonLockOn.visibility =
-            if (settings.enabled && applying && !attach.lockedOn) View.VISIBLE else View.GONE
+            if (settings.enabled && applying && !attach.lockedOn && !needsLaptopSetup(settings)) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
     }
+
+    /** Pausing and playing cannot help YouTube: it never announces its session. */
+    private fun needsLaptopSetup(settings: BoostSettings): Boolean =
+        settings.source == MusicSource.YOUTUBE && !OutputMonitor.hasDumpPermission(this)
 
     private fun setSwitchChecked(checked: Boolean) {
         if (binding.switchEnabled.isChecked == checked) return
@@ -367,7 +375,7 @@ class MainActivity : AppCompatActivity() {
         binding.textHint.text = when {
             !settings.enabled -> getString(R.string.hint_off)
             !applying -> getString(R.string.hint_waiting_car)
-            attach.attachedSessions == setOf(0) && attach.lockedOn -> getString(R.string.hint_youtube)
+            !attach.lockedOn && needsLaptopSetup(settings) -> getString(R.string.hint_youtube)
             attach.lockedOn && (output.kind == OutputKind.USB || car) -> getString(R.string.hint_usb)
             attach.lockedOn && output.kind == OutputKind.BLUETOOTH -> getString(R.string.hint_bluetooth)
             attach.lockedOn -> getString(R.string.hint_phone_boosting)

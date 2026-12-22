@@ -11,8 +11,8 @@ android {
         applicationId = "com.usbboost.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 20
-        versionName = "2.7.1"
+        versionCode = 21
+        versionName = "2.7.2"
     }
 
     signingConfigs {

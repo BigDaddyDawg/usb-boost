@@ -51,7 +51,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.1.1
-          name: USB Boost 2.7.1
+          name: USB Boost 2.7.2
           body: |
             Always the same link — the APK is replaced on every update.
 

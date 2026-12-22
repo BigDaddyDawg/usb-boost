@@ -117,8 +117,6 @@ class BoostSettingsTest {
     fun leftoverSpotifySessionDoesNotCountForYouTubeMusic() {
         val packages = mapOf(12 to MusicSource.SPOTIFY.packageName)
         assertEquals(setOf(0), BoostLogic.sessionsToProcess(setOf(12), true, MusicSource.YOUTUBE_MUSIC, packages))
-        assertFalse(AttachStatus(attachedSessions = setOf(0), source = MusicSource.YOUTUBE_MUSIC).lockedOn)
-        assertTrue(AttachStatus(attachedSessions = setOf(0), source = MusicSource.YOUTUBE).lockedOn)
     }
 
     @Test

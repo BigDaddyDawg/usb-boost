@@ -5,8 +5,7 @@ data class AttachStatus(
     val applying: Boolean = false,
     val musicPlaying: Boolean = false,
     val trustedSessions: Set<Int> = emptySet(),
-    val attachedSessions: Set<Int> = emptySet(),
-    val source: MusicSource = MusicSource.SPOTIFY
+    val attachedSessions: Set<Int> = emptySet()
 ) {
-    val lockedOn: Boolean get() = attachedSessions.any { BoostLogic.countsAsAttached(it, source) }
+    val lockedOn: Boolean get() = attachedSessions.any { BoostLogic.isRealSession(it) }
 }

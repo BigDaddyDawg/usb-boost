@@ -140,11 +140,11 @@ object BoostLogic {
         return !autoCarMode || carActive
     }
 
+    /**
+     * The whole-phone mix (0) never counts: on a Pixel 8 its effects switch on
+     * without YouTube's sound going through them.
+     */
     fun isRealSession(id: Int): Boolean = id > 0
-
-    /** The whole-phone mix is a proper target for YouTube, only a stopgap for the rest. */
-    fun countsAsAttached(id: Int, source: MusicSource): Boolean =
-        isRealSession(id) || (id == 0 && source == MusicSource.YOUTUBE)
 
     fun eqWantsOn(boostPercent: Int, eq: EqBands): Boolean =
         boostPercent > 0 || !eq.isFlat()

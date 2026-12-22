@@ -87,9 +87,7 @@ object BoostEngine {
         val attached = linkedSetOf<Int>()
         targets.forEach { sessionId ->
             val chain = chains.getOrPut(sessionId) { EffectChain(sessionId) }
-            if (chain.apply(settings, carActive) &&
-                BoostLogic.countsAsAttached(sessionId, settings.source)
-            ) {
+            if (chain.apply(settings, carActive) && BoostLogic.isRealSession(sessionId)) {
                 attached.add(sessionId)
             }
         }
@@ -99,8 +97,7 @@ object BoostEngine {
                 applying = applying,
                 musicPlaying = SessionTracker.musicPlaying(context),
                 trustedSessions = trusted,
-                attachedSessions = attached,
-                source = settings.source
+                attachedSessions = attached
             )
         )
         Log.i(
